@@ -12,8 +12,7 @@ license.workspace = true
 
 [dependencies]
 async-backtrace.workspace = true
-sysinfo.workspace = true
-tap.workspace = true
+e2etest-chroot.workspace = true
 tempfile.workspace = true
 tokio.workspace = true
 tracing.workspace = true
