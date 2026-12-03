@@ -19,6 +19,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::net::TcpListener;
+use tokio::task::JoinHandle;
 use tokio::time;
 use tracing::error;
 use tracing::info;
@@ -31,6 +32,7 @@ struct Permanent;
 struct Fixture {
     client: Client,
     url: String,
+    server: JoinHandle<()>,
 }
 
 const MOCK_OPERATION_DURATION: Duration = Duration::from_secs(1);
@@ -55,7 +57,7 @@ impl e2etest::Fixture for Fixture {
             .inspect_err(|err| error!("Failed to get local address: {err}"))
             .ok()?;
         info!("Server starting at http://{addr}");
-        tokio::spawn(async move {
+        let server = tokio::spawn(async move {
             axum::serve(listener, app)
                 .await
                 .inspect_err(|err| error!("Failed to run server: {err}"))
@@ -63,10 +65,18 @@ impl e2etest::Fixture for Fixture {
         });
         let client = Client::new();
         let url = format!("http://{}", addr);
-        Some(Fixture { client, url })
+        Some(Fixture {
+            client,
+            url,
+            server,
+        })
     }
 
-    async fn teardown(self) {}
+    async fn teardown(self) {
+        // Let's just abort the server task, waiting for it to finish
+        // ought to be done in e2etest framework, we want to test it here.
+        self.server.abort();
+    }
 }
 
 #[e2etest::test]

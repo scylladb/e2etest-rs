@@ -15,6 +15,8 @@ use async_backtrace::framed;
 use std::fmt::Debug;
 use std::num::NonZeroUsize;
 use std::time::Duration;
+use tokio::runtime::Handle;
+use tokio::time;
 use tracing::Instrument;
 use tracing::error;
 use tracing::error_span;
@@ -134,7 +136,23 @@ pub(crate) async fn run(
         }
     }
 
+    // Drop context before waiting for all runtime tasks to finish
+    let RunContext { statistics, .. } = { ctx };
+
+    // Wait for all runtime tasks to finish
+    if time::timeout(default_timeout, async {
+        while Handle::current().metrics().num_alive_tasks() > 0 {
+            const WAIT_INTERVAL: Duration = Duration::from_millis(1);
+            time::sleep(WAIT_INTERVAL).await;
+        }
+    })
+    .await
+    .is_err()
+    {
+        error!("Timed out waiting for tasks to finish");
+    }
+
     backtrace::clear_panic_hook();
 
-    ctx.statistics
+    statistics
 }
