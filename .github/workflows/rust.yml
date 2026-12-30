@@ -146,7 +146,9 @@ jobs:
       uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
 
     - name: Setup cargo-deny
-      uses: taiki-e/install-action@9d97868af30d08d0e1292c7fc0b1bcfc2c372c86 # cargo-deny
+      uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
+      with:
+        tool: cargo-deny
 
     - name: Print cargo-deny version
       run: cargo deny --version
@@ -165,7 +167,9 @@ jobs:
       uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
 
     - name: Setup cargo-machete
-      uses: taiki-e/install-action@54f2112bcbf044548e86ae160bed0769bc3a76b2 # cargo-machete
+      uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
+      with:
+        tool: cargo-machete
 
     - name: Print cargo-machete version
       run: cargo machete --version
