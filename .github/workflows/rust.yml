@@ -177,8 +177,28 @@ jobs:
     - name: Run cargo-machete checks
       run: cargo machete
 
+  zizmor:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      with:
+        persist-credentials: false
+
+    - name: Setup zizmor
+      uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
+      with:
+        tool: zizmor
+
+    - name: Print zizmor version
+      run: zizmor --version
+
+    - name: Run zizmor checks
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: zizmor --strict-collection .
+
   rust-workflow-status:
-    needs: ["cargo-clippy", "cargo-fmt", "cargo-test", "cargo-test-doc", "cargo-example-simple", "cargo-example-scylla-cluster-simple", "cargo-deny", "cargo-machete"]
+    needs: ["cargo-clippy", "cargo-fmt", "cargo-test", "cargo-test-doc", "cargo-example-simple", "cargo-example-scylla-cluster-simple", "cargo-deny", "cargo-machete", "zizmor"]
     runs-on: ubuntu-latest
     if: always()
     steps:
@@ -223,6 +243,11 @@ jobs:
 
         if [[ "${{ needs.cargo-machete.result }}" != "success" ]]; then
           echo "cargo-machete job failed"
+          return_code=1
+        fi
+
+        if [[ "${{ needs.zizmor.result }}" != "success" ]]; then
+          echo "zizmor job failed"
           return_code=1
         fi
 
