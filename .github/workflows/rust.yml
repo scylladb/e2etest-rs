@@ -186,42 +186,42 @@ jobs:
       run: |
         return_code=0
 
-        if [[ "${{ needs.cargo-clippy.result }}" == "failure" ]]; then
+        if [[ "${{ needs.cargo-clippy.result }}" != "success" ]]; then
           echo "cargo-clippy job failed"
           return_code=1
         fi
 
-        if [[ "${{ needs.cargo-fmt.result }}" == "failure" ]]; then
+        if [[ "${{ needs.cargo-fmt.result }}" != "success" ]]; then
           echo "cargo-fmt job failed"
           return_code=1
         fi
 
-        if [[ "${{ needs.cargo-test.result }}" == "failure" ]]; then
+        if [[ "${{ needs.cargo-test.result }}" != "success" ]]; then
           echo "cargo-test job failed"
           return_code=1
         fi
 
-        if [[ "${{ needs.cargo-test-doc.result }}" == "failure" ]]; then
+        if [[ "${{ needs.cargo-test-doc.result }}" != "success" ]]; then
           echo "cargo-test-doc job failed"
           return_code=1
         fi
 
-        if [[ "${{ needs.cargo-example-simple.result }}" == "failure" ]]; then
+        if [[ "${{ needs.cargo-example-simple.result }}" != "success" ]]; then
           echo "cargo-example-simple job failed"
           return_code=1
         fi
 
-        if [[ "${{ needs.cargo-example-scylla-cluster-simple.result }}" == "failure" ]]; then
+        if [[ "${{ needs.cargo-example-scylla-cluster-simple.result }}" != "success" ]]; then
           echo "cargo-example-scylla-cluster-simple job failed"
           return_code=1
         fi
 
-        if [[ "${{ needs.cargo-deny.result }}" == "failure" ]]; then
+        if [[ "${{ needs.cargo-deny.result }}" != "success" ]]; then
           echo "cargo-deny job failed"
           return_code=1
         fi
 
-        if [[ "${{ needs.cargo-machete.result }}" == "failure" ]]; then
+        if [[ "${{ needs.cargo-machete.result }}" != "success" ]]; then
           echo "cargo-machete job failed"
           return_code=1
         fi
