@@ -24,6 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      with:
+        persist-credentials: false
 
     - name: Setup rust toolchain
       uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
@@ -43,6 +45,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      with:
+        persist-credentials: false
 
     - name: Setup rust toolchain
       uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
@@ -62,6 +66,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      with:
+        persist-credentials: false
 
     - name: Setup rust toolchain
       uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
@@ -76,6 +82,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      with:
+        persist-credentials: false
 
     - name: Setup rust toolchain
       uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
@@ -93,6 +101,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      with:
+        persist-credentials: false
 
     - name: Setup rust toolchain
       uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
@@ -110,6 +120,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      with:
+        persist-credentials: false
 
     - name: Setup rust toolchain
       uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
@@ -127,12 +139,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      with:
+        persist-credentials: false
 
     - name: Setup rust toolchain
       uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
 
     - name: Setup cargo-deny
-      uses: taiki-e/install-action@9d97868af30d08d0e1292c7fc0b1bcfc2c372c86 # cargo-deny
+      uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
+      with:
+        tool: cargo-deny
 
     - name: Print cargo-deny version
       run: cargo deny --version
@@ -144,12 +160,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      with:
+        persist-credentials: false
 
     - name: Setup rust toolchain
       uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
 
     - name: Setup cargo-machete
-      uses: taiki-e/install-action@54f2112bcbf044548e86ae160bed0769bc3a76b2 # cargo-machete
+      uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
+      with:
+        tool: cargo-machete
 
     - name: Print cargo-machete version
       run: cargo machete --version
@@ -157,8 +177,28 @@ jobs:
     - name: Run cargo-machete checks
       run: cargo machete
 
+  zizmor:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      with:
+        persist-credentials: false
+
+    - name: Setup zizmor
+      uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
+      with:
+        tool: zizmor
+
+    - name: Print zizmor version
+      run: zizmor --version
+
+    - name: Run zizmor checks
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: zizmor --strict-collection .
+
   rust-workflow-status:
-    needs: ["cargo-clippy", "cargo-fmt", "cargo-test", "cargo-test-doc", "cargo-example-simple", "cargo-example-scylla-cluster-simple", "cargo-deny", "cargo-machete"]
+    needs: ["cargo-clippy", "cargo-fmt", "cargo-test", "cargo-test-doc", "cargo-example-simple", "cargo-example-scylla-cluster-simple", "cargo-deny", "cargo-machete", "zizmor"]
     runs-on: ubuntu-latest
     if: always()
     steps:
@@ -166,43 +206,48 @@ jobs:
       run: |
         return_code=0
 
-        if [[ "${{ needs.cargo-clippy.result }}" == "failure" ]]; then
+        if [[ "${{ needs.cargo-clippy.result }}" != "success" ]]; then
           echo "cargo-clippy job failed"
           return_code=1
         fi
 
-        if [[ "${{ needs.cargo-fmt.result }}" == "failure" ]]; then
+        if [[ "${{ needs.cargo-fmt.result }}" != "success" ]]; then
           echo "cargo-fmt job failed"
           return_code=1
         fi
 
-        if [[ "${{ needs.cargo-test.result }}" == "failure" ]]; then
+        if [[ "${{ needs.cargo-test.result }}" != "success" ]]; then
           echo "cargo-test job failed"
           return_code=1
         fi
 
-        if [[ "${{ needs.cargo-test-doc.result }}" == "failure" ]]; then
+        if [[ "${{ needs.cargo-test-doc.result }}" != "success" ]]; then
           echo "cargo-test-doc job failed"
           return_code=1
         fi
 
-        if [[ "${{ needs.cargo-example-simple.result }}" == "failure" ]]; then
+        if [[ "${{ needs.cargo-example-simple.result }}" != "success" ]]; then
           echo "cargo-example-simple job failed"
           return_code=1
         fi
 
-        if [[ "${{ needs.cargo-example-scylla-cluster-simple.result }}" == "failure" ]]; then
+        if [[ "${{ needs.cargo-example-scylla-cluster-simple.result }}" != "success" ]]; then
           echo "cargo-example-scylla-cluster-simple job failed"
           return_code=1
         fi
 
-        if [[ "${{ needs.cargo-deny.result }}" == "failure" ]]; then
+        if [[ "${{ needs.cargo-deny.result }}" != "success" ]]; then
           echo "cargo-deny job failed"
           return_code=1
         fi
 
-        if [[ "${{ needs.cargo-machete.result }}" == "failure" ]]; then
+        if [[ "${{ needs.cargo-machete.result }}" != "success" ]]; then
           echo "cargo-machete job failed"
+          return_code=1
+        fi
+
+        if [[ "${{ needs.zizmor.result }}" != "success" ]]; then
+          echo "zizmor job failed"
           return_code=1
         fi
 

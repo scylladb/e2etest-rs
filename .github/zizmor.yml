@@ -1,0 +1,4 @@
+rules:
+  dangerous-triggers:
+    ignore:
+      - pr-events.yml:15
